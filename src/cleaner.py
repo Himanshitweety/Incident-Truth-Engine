@@ -1,4 +1,5 @@
 from loaders import load_all
+from datetime import datetime
 
 Allowed_statuses = {
     "order_status": ["Pending", "Shipped", "Delivered", "Cancelled"],
@@ -71,7 +72,7 @@ def check_ids(rows, id_column):
 
 # this function is for checking the amounts converting string to numbers and also flaging the text 
 def clean_amount(value):
-    if value is None or value.strip()== "":
+    if value is None or value.strip() == "":
         return {
             "original" : value,
             "clean" : None,
@@ -87,38 +88,44 @@ def clean_amount(value):
         }
 
     
-    if value == 0 or value <=0:
-        return f"The number must be positive"
+    if float_tidy == 0 or float_tidy <=0:
+        return {
+            "original": value, 
+            "clean": None, 
+            "flag": "amount must be positive"
+        }
     else :
         return{
             "original" : value,
             "clean" : float_tidy,
             "flag" : None,
         }
+# Function to check and clean the dates 
+# the date format is YYYY-MM-DD
 
+def clean_date(value):
+    if value is None or value.strip() == "" :
+        return {
+            "original" : value,
+            "clean" : None,
+            "flag" : "missing date"
+        }
+    try: 
+        parsed = datetime.strptime(value.strip(), "%Y-%m-%d")
+    except ValueError: 
+        return {
+            "original" : value,
+            "clean" : None,            
+            "flag":"unrecognized date format"
+            }
+    else : 
+        clean = parsed.strftime("%Y-%m-%d")
+        return {
+            "original" : value,
+            "clean" : clean,
+            "flag" : None
+        }
 if __name__ == "__main__":
-       test_values = [
-        "100.50",      
-        "  42  ",     
-        "-15.75",      
-        None,          
-        "",            
-        "   ",         
-        "abc",         
-        "$50.00",      
-]
-
-for val in test_values:
-    print(f"Input: {repr(val):10} -> Output: {clean_amount(val)}")
-
-# if __name__ == "__main__":
-#     rows = [
-#     {"payment_id": "PAY-1"},
-#     {"payment_id": "PAY-2"},
-#     {"payment_id": "PAY-1 "},    # note the trailing space
-#     {"payment_id": ""},
-
-#     ]
-#     print(check_ids(rows, "payment_id"))
-#     data = load_all("data")
-#     print(check_ids(data["payments"]["rows"], "payment_id"))
+    test_values = ["2026-09-24", " 2026-09-24 ", "24-09-2026", "2026-02-30", "", None, "yesterday"]
+    for val in test_values:
+        print(repr(val), "->", clean_date(val))
