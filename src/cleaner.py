@@ -20,11 +20,11 @@ def clean_status(value , allowed):
 
     for status in allowed:
         if tidy == status.lower():
-            return {
+            return { 
                  "original": value,
                 "clean": status,
                 "flag": None,
-            }
+            }  
     return {
         "original": value, 
         "clean": None, 
@@ -43,10 +43,28 @@ def clean_status_column(rows, id_column, status_column, allowed):
             "column" : status_column,
             "original": checked["original"],
             "clean" : checked["clean"],
-            "flag" : checked["flag"]
+            "flag" : checked["flag"] 
         }           
         results.append(entry)
     return results
 
- 
-    
+def check_ids(rows, id_column):
+    flags = []
+
+    for index, row in enumerate(rows):
+        line_number = index + 2
+        id_value = row.get(id_column)
+
+        if id_value is None or id_value.strip() == "":
+            flags.append({"line": line_number, "id": id_value, "flag": "missing id"})
+
+    return flags
+if __name__ == "__main__":
+    rows = [
+        {"payment_id": "PAY-1"},
+        {"payment_id": ""},
+        {"payment_id": "PAY-3"},
+    ]
+    print(check_ids(rows, "payment_id"))
+    data = load_all("data")
+    print(check_ids(data["payments"]["rows"], "payment_id"))
