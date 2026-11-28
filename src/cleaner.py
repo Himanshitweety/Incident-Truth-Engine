@@ -50,6 +50,7 @@ def clean_status_column(rows, id_column, status_column, allowed):
 
 def check_ids(rows, id_column):
     flags = []
+    first_seen = {}
 
     for index, row in enumerate(rows):
         line_number = index + 2
@@ -57,13 +58,22 @@ def check_ids(rows, id_column):
 
         if id_value is None or id_value.strip() == "":
             flags.append({"line": line_number, "id": id_value, "flag": "missing id"})
+            continue
+        tidy = id_value.strip()
+
+        if tidy in first_seen:
+            flags.append({"line" : line_number , "id" : tidy , "flag" : f"duplicate id (first seen on line {first_seen[tidy]})"})
+        else:
+            first_seen[tidy] = line_number
 
     return flags
 if __name__ == "__main__":
     rows = [
-        {"payment_id": "PAY-1"},
-        {"payment_id": ""},
-        {"payment_id": "PAY-3"},
+    {"payment_id": "PAY-1"},
+    {"payment_id": "PAY-2"},
+    {"payment_id": "PAY-1 "},    # note the trailing space
+    {"payment_id": ""},
+
     ]
     print(check_ids(rows, "payment_id"))
     data = load_all("data")
