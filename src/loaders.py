@@ -1,5 +1,4 @@
 import csv
-
 Required_columns = {
      "orders" :["order_id", "customer_id", "order_date", "order_status", "order_amount", "currency"],
      "payments" : ["payment_id", "order_id", "payment_date", "payment_amount", "payment_status", "currency"],
@@ -8,7 +7,7 @@ Required_columns = {
      "support_history" : ["support_message_id","order_id","message_date","agent_id","message_text"],
 }
 
-
+# this is to load the csv file and check for missing columns and data rows
 def load_csv(file_path , required_columns):
     problems = []
     rows = []
@@ -34,7 +33,7 @@ def load_csv(file_path , required_columns):
 
     return {"rows": rows , "problems" : problems}
 
-
+# this function is basically to load thing and giving its proper output 
 def load_all(data_folder):
     results = {}         
 
