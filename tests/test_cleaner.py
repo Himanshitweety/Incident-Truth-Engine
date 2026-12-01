@@ -19,3 +19,16 @@ def test_status_blank_is_flagged():
     result = clean_status("", ORDER_STATUSES)
     assert result["clean"] is None
     assert result["flag"] is not None
+
+def test_status_negative_amount_is_flagged():
+    result = clean_amount("-15.75")
+    assert result["clean"] is None
+    assert result["flag"] is None
+
+def test_status_bad_date_is_flagges():
+    result = clean_date("24-09-2026")
+    assert result["clean"] is None
+    assert result["flag"] is None
+
+
+    
