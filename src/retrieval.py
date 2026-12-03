@@ -6,7 +6,8 @@ def get_orders_records(data, order_id):
     for source_name , source in data.items():
         rows = source["rows"]
         matching_rows = [row for row in rows if (row.get("order_id") or "").strip() == order_id]
-        result[source_name] = matching_rows
+        result[source_name] = {"rows" : matching_rows,
+                               "problems" : source["problems"],}
 
     return result
 if __name__ == "__main__":
