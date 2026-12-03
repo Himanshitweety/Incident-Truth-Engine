@@ -1,5 +1,6 @@
 from loaders import load_all
 from datetime import datetime
+import math 
 
 Allowed_statuses = {
     "order_status": ["Pending", "Shipped", "Delivered", "Cancelled"],
@@ -86,6 +87,13 @@ def clean_amount(value):
             "clean" : None,
             "flag" : "Not a number"
         }
+    # this is to reject nan and inf value 
+    if not math.isfinite(float_tidy):
+        return{
+            "original" : value,
+            "clean": None,
+            "flag" : "not a valid number",
+        }
 
     
     if float_tidy == 0 or float_tidy <=0:
@@ -100,6 +108,7 @@ def clean_amount(value):
             "clean" : float_tidy,
             "flag" : None,
         }
+    
 # Function to check and clean the dates 
 # the date format is YYYY-MM-DD
 
